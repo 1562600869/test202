@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人财务规划系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 个人财务规划系统</h1>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="dashboard">仪表盘</button>
+            <button class="tab-btn" data-tab="accounts">账户管理</button>
+            <button class="tab-btn" data-tab="transactions">收支记录</button>
+            <button class="tab-btn" data-tab="budgets">预算管理</button>
+            <button class="tab-btn" data-tab="goals">财务目标</button>
+            <button class="tab-btn" data-tab="net-worth">净资产追踪</button>
+            <button class="tab-btn" data-tab="tax">税务估算</button>
+        </nav>
+
+        <main>
+            <section id="dashboard" class="tab-content active">
+                <h2>📊 财务概览</h2>
+                <div class="dashboard-cards">
+                    <div class="card">
+                        <h3>总资产</h3>
+                        <p class="amount" id="total-assets">¥0.00</p>
+                    </div>
+                    <div class="card">
+                        <h3>总负债</h3>
+                        <p class="amount liability" id="total-liabilities">¥0.00</p>
+                    </div>
+                    <div class="card">
+                        <h3>净资产</h3>
+                        <p class="amount" id="net-worth">¥0.00</p>
+                    </div>
+                    <div class="card">
+                        <h3>本月收入</h3>
+                        <p class="amount income" id="month-income">¥0.00</p>
+                    </div>
+                    <div class="card">
+                        <h3>本月支出</h3>
+                        <p class="amount expense" id="month-expense">¥0.00</p>
+                    </div>
+                    <div class="card">
+                        <h3>本月结余</h3>
+                        <p class="amount" id="month-savings">¥0.00</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="accounts" class="tab-content">
+                <div class="section-header">
+                    <h2>🏦 账户管理</h2>
+                    <button class="btn btn-primary" onclick="showAccountModal()">+ 添加账户</button>
+                </div>
+                <div id="accounts-list" class="accounts-grid"></div>
+            </section>
+
+            <section id="transactions" class="tab-content">
+                <div class="section-header">
+                    <h2>📝 收支记录</h2>
+                    <button class="btn btn-primary" onclick="showTransactionModal()">+ 添加记录</button>
+                    <button class="btn btn-secondary" onclick="showTransferModal()">转账</button>
+                </div>
+                <div id="transactions-list" class="transactions-list"></div>
+            </section>
+
+            <section id="budgets" class="tab-content">
+                <div class="section-header">
+                    <h2>📋 预算管理</h2>
+                    <button class="btn btn-primary" onclick="showBudgetModal()">+ 添加预算</button>
+                </div>
+                <div id="budgets-list" class="budgets-list"></div>
+            </section>
+
+            <section id="goals" class="tab-content">
+                <div class="section-header">
+                    <h2>🎯 财务目标</h2>
+                    <button class="btn btn-primary" onclick="showGoalModal()">+ 添加目标</button>
+                </div>
+                <div id="goals-list" class="goals-list"></div>
+            </section>
+
+            <section id="net-worth" class="tab-content">
+                <div class="section-header">
+                    <h2>📈 净资产追踪</h2>
+                    <button class="btn btn-secondary" onclick="takeSnapshot()">拍摄快照</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="net-worth-chart"></canvas>
+                </div>
+                <div id="snapshots-list"></div>
+            </section>
+
+            <section id="tax" class="tab-content">
+                <h2>🧾 税务估算</h2>
+                <div class="tax-calculator">
+                    <div class="form-group">
+                        <label>年收入（元）</label>
+                        <input type="number" id="annual-income" placeholder="请输入年收入">
+                    </div>
+                    <button class="btn btn-primary" onclick="calculateTax()">计算个税</button>
+                    <div id="tax-result" class="tax-result"></div>
+                </div>
+                <div class="tax-info">
+                    <h3>中国个人所得税税率表（综合所得）</h3>
+                    <table class="tax-table">
+                        <tr><th>级数</th><th>全年应纳税所得额</th><th>税率</th><th>速算扣除数</th></tr>
+                        <tr><td>1</td><td>不超过36,000元</td><td>3%</td><td>0</td></tr>
+                        <tr><td>2</td><td>超过36,000元至144,000元</td><td>10%</td><td>2,520</td></tr>
+                        <tr><td>3</td><td>超过144,000元至300,000元</td><td>20%</td><td>16,920</td></tr>
+                        <tr><td>4</td><td>超过300,000元至420,000元</td><td>25%</td><td>31,920</td></tr>
+                        <tr><td>5</td><td>超过420,000元至660,000元</td><td>30%</td><td>52,920</td></tr>
+                        <tr><td>6</td><td>超过660,000元至960,000元</td><td>35%</td><td>85,920</td></tr>
+                        <tr><td>7</td><td>超过960,000元</td><td>45%</td><td>181,920</td></tr>
+                    </table>
+                    <p><small>注：起征点为每年60,000元</small></p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="account-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('account-modal')">&times;</span>
+            <h3>添加账户</h3>
+            <form id="account-form">
+                <div class="form-group">
+                    <label>账户名称</label>
+                    <input type="text" id="account-name" required>
+                </div>
+                <div class="form-group">
+                    <label>账户类型</label>
+                    <select id="account-type" required>
+                        <option value="cash">现金</option>
+                        <option value="bank">银行卡</option>
+                        <option value="credit">信用卡</option>
+                        <option value="investment">投资账户</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>初始余额（元）</label>
+                    <input type="number" id="account-balance" step="0.01" value="0">
+                </div>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="transaction-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('transaction-modal')">&times;</span>
+            <h3>添加收支记录</h3>
+            <form id="transaction-form">
+                <div class="form-group">
+                    <label>类型</label>
+                    <select id="trans-type" required>
+                        <option value="income">收入</option>
+                        <option value="expense">支出</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>金额（元）</label>
+                    <input type="number" id="trans-amount" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>类别</label>
+                    <input type="text" id="trans-category" required placeholder="如：工资、餐饮、交通">
+                </div>
+                <div class="form-group">
+                    <label>账户</label>
+                    <select id="trans-account" required></select>
+                </div>
+                <div class="form-group">
+                    <label>日期</label>
+                    <input type="date" id="trans-date" required>
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <input type="text" id="trans-description">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="trans-recurring">
+                        周期性收支
+                    </label>
+                </div>
+                <div class="form-group" id="recurring-period-group" style="display:none;">
+                    <label>周期</label>
+                    <select id="trans-period">
+                        <option value="monthly">每月</option>
+                        <option value="weekly">每周</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="transfer-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('transfer-modal')">&times;</span>
+            <h3>账户转账</h3>
+            <form id="transfer-form">
+                <div class="form-group">
+                    <label>转出账户</label>
+                    <select id="transfer-from" required></select>
+                </div>
+                <div class="form-group">
+                    <label>转入账户</label>
+                    <select id="transfer-to" required></select>
+                </div>
+                <div class="form-group">
+                    <label>金额（元）</label>
+                    <input type="number" id="transfer-amount" step="0.01" required>
+                </div>
+                <button type="submit" class="btn btn-primary">转账</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="budget-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('budget-modal')">&times;</span>
+            <h3>添加预算</h3>
+            <form id="budget-form">
+                <div class="form-group">
+                    <label>类别</label>
+                    <input type="text" id="budget-category" required placeholder="如：餐饮、交通">
+                </div>
+                <div class="form-group">
+                    <label>月份</label>
+                    <input type="month" id="budget-month" required>
+                </div>
+                <div class="form-group">
+                    <label>预算金额（元）</label>
+                    <input type="number" id="budget-amount" step="0.01" required>
+                </div>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="goal-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('goal-modal')">&times;</span>
+            <h3>添加财务目标</h3>
+            <form id="goal-form">
+                <div class="form-group">
+                    <label>目标名称</label>
+                    <input type="text" id="goal-name" required>
+                </div>
+                <div class="form-group">
+                    <label>目标金额（元）</label>
+                    <input type="number" id="goal-target" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>当前已存（元）</label>
+                    <input type="number" id="goal-current" step="0.01" value="0">
+                </div>
+                <div class="form-group">
+                    <label>截止日期</label>
+                    <input type="date" id="goal-deadline" required>
+                </div>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
